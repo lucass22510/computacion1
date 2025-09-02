@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi Primer Sitio</title>
+  <style>
+    :root{
+      --bg:#fffaf3;
+      --brand:#ffcc99;
+      --text:#2f2f2f;
+      --shadow:0 10px 30px rgba(0,0,0,0.1);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial,sans-serif; color:var(--text); background:linear-gradient(180deg,var(--bg),#fff);}
+    header{display:flex; align-items:center; justify-content:center; background:var(--brand); padding:18px 16px; box-shadow:var(--shadow); position:sticky; top:0; z-index:10;}
+    header h1{margin:0; font-size:clamp(20px,3vw,32px); letter-spacing:.5px; color:#3a2a20;}
+    main{max-width:980px; margin:28px auto; padding:0 16px}
+    .descripcion{margin:20px auto; text-align:center; font-size:18px; line-height:1.5; color:#444; max-width:720px;}
+    /* Carousel container */
+    .carousel{position:relative; max-width:960px; margin:20px auto; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); background:#000;}
+    .track{display:flex; transition:transform .5s ease; will-change:transform;}
+    .slide{min-width:100%;}
+    .slide img{width:100%; display:block; object-fit:cover; aspect-ratio:3/2;}
+    /* Controls */
+    .control{position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.8); border:none; border-radius:999px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow);}
+    .control:focus{outline:2px solid #333}
+    .prev{left:10px}
+    .next{right:10px}
+    .control svg{width:20px; height:20px}
+    /* Dots */
+    .dots{display:flex; justify-content:center; gap:8px; padding:12px 0; background:#fff; border-radius:0 0 18px 18px}
+    .dot{width:10px; height:10px; border-radius:50%; border:1px solid #666; background:#ddd; cursor:pointer}
+    .dot[aria-current="true"]{background:#666}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mi Primer Sitio</h1>
+  </header>
+
+  <main>
+    <p class="descripcion">
+      Bienvenido a mi primer sitio web, creado como práctica básica de diseño. Aquí aprendo a combinar un título, una descripción
+      y un carrusel de imágenes en una sola página sencilla. El objetivo es dar los primeros pasos en la construcción de páginas web,
+      entendiendo cómo organizar el contenido y cómo hacerlo visible en un navegador. Es un proyecto inicial, simple pero importante,
+      que me permite explorar y experimentar con la estructura fundamental de un sitio.
+    </p>
+
+    <section class="carousel" aria-label="Carrusel">
+      <div class="track" id="track">
+        <div class="slide"><img src="img/perrito1.jpg" alt="Imagen 1"></div>
+        <div class="slide"><img src="img/perrito2.jpg" alt="Imagen 2"></div>
+        <div class="slide"><img src="img/perrito3.jpg" alt="Imagen 3"></div>
+        <div class="slide"><img src="img/perrito4.jpg" alt="Imagen 4"></div>
+      </div>
+      <button class="control prev" id="prev" aria-label="Anterior" title="Anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button class="control next" id="next" aria-label="Siguiente" title="Siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+      </button>
+      <div class="dots" role="tablist" aria-label="Indicadores">
+        <button class="dot" role="tab" aria-selected="true" aria-current="true" data-index="0"></button>
+        <button class="dot" role="tab" aria-selected="false" data-index="1"></button>
+        <button class="dot" role="tab" aria-selected="false" data-index="2"></button>
+        <button class="dot" role="tab" aria-selected="false" data-index="3"></button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const track = document.getElementById('track');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const total = dots.length;
+      let index = 0;
+
+      function update(){
+        track.style.transform = `translateX(${-100*index}%)`;
+        dots.forEach((d,i)=>{
+          d.setAttribute('aria-selected', i===index ? 'true' : 'false');
+          if(i===index){ d.setAttribute('aria-current','true'); } else { d.removeAttribute('aria-current'); }
+        });
+      }
+      prev.addEventListener('click', ()=>{ index = (index-1+total)%total; update(); });
+      next.addEventListener('click', ()=>{ index = (index+1)%total; update(); });
+      dots.forEach(d=> d.addEventListener('click', (e)=>{ index = parseInt(e.currentTarget.dataset.index); update(); }));
+      // swipe touch
+      let startX = 0;
+      track.addEventListener('touchstart', (e)=>{ startX = e.touches[0].clientX; }, {passive:true});
+      track.addEventListener('touchend', (e)=>{ 
+        const endX = e.changedTouches[0].clientX;
+        if(endX - startX > 40){ index = (index-1+total)%total; update(); }
+        if(startX - endX > 40){ index = (index+1)%total; update(); }
+      });
+      // keyboard
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'ArrowLeft'){ index = (index-1+total)%total; update(); }
+        if(e.key === 'ArrowRight'){ index = (index+1)%total; update(); }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
